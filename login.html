@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign In - PT INDOKOPI MAKMUR SENTOSA</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1e3a8a;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 360px;
+            box-sizing: border-box;
+        }
+
+        .brand-title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #1e3a8a;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .form-group input {
+            padding: 10px 14px;
+            font-size: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: #3b82f6;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 11px;
+            background-color: #1e3a8a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background-color: #2563eb;
+        }
+
+        .toggle-panel-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        .toggle-panel-link a {
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .toggle-panel-link a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .alert-danger { background-color: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; }
+        .alert-success { background-color: #d1fae5; color: #10b981; border: 1px solid #6ee7b7; }
+        
+        .hidden-panel { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="brand-title">PT INDOKOPI</div>
+        <div class="brand-subtitle">MAKMUR SENTOSA - MUTU SYSTEM</div>
+
+        <!-- NOTIFIKASI INFORMASI -->
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+        {% if success %}
+        <div class="alert alert-success">{{ success }}</div>
+        {% endif %}
+
+        <!-- BOX PANEL 1: LOGIN UTAMA -->
+        <div id="login-panel">
+            <form method="POST" action="/login">
+                <div class="form-group">
+                    <label>Username (ID Karyawan / PKL)</label>
+                    <input type="text" name="username" placeholder="Masukkan ID anda" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="submit-btn">Masuk Ke Sistem</button>
+            </form>
+            <div class="toggle-panel-link">
+                Lupa atau mau ganti sandi? <a href="#" onclick="switchPanel('sandi')">Ubah Password</a>
+            </div>
+        </div>
+
+        <!-- BOX PANEL 2: OPSI UBAH PASSWORD -->
+        <div id="password-panel" class="hidden-panel">
+            <form method="POST" action="/ubah_password">
+                <div class="form-group">
+                    <label>Username Anda</label>
+                    <input type="text" name="username" placeholder="Masukkan ID Akun" required>
+                </div>
+                <div class="form-group">
+                    <label>Password Lama / Default</label>
+                    <input type="password" name="password_lama" placeholder="Password saat ini" required>
+                </div>
+                <div class="form-group">
+                    <label>Password Baru</label>
+                    <input type="password" name="password_baru" placeholder="Ketik sandi baru" required>
+                </div>
+                <button type="submit" class="submit-btn" style="background-color: #f59e0b;">Perbarui Password</button>
+            </form>
+            <div class="toggle-panel-link">
+                Sudah ingat sandinya? <a href="#" onclick="switchPanel('login')">Kembali Login</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchPanel(panelType) {
+            if(panelType === 'sandi') {
+                document.getElementById('login-panel').style.display = 'none';
+                document.getElementById('password-panel').style.display = 'block';
+            } else {
+                document.getElementById('login-panel').style.display = 'block';
+                document.getElementById('password-panel').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

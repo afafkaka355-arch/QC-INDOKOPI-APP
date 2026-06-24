@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard Panel Utama QC INDOKOPI MAKMUR SENTOSA</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --primary-light: #3b82f6;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success: #10b981;
+            --success-bg: #d1fae5;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+            --warning: #f59e0b;
+            --warning-bg: #fef3c7;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 0;
+            background-color: var(--bg-color); 
+            color: var(--text-main);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            box-sizing: border-box;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .main-nav { 
+            display: flex; 
+            flex-direction: column;
+            gap: 8px; 
+        }
+
+        .nav-btn { 
+            text-align: left;
+            padding: 12px 15px; 
+            font-size: 13px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            border: none; 
+            border-radius: 6px; 
+            background-color: transparent; 
+            color: rgba(255,255,255,0.7);
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active-nav { 
+            background-color: rgba(255,255,255,0.15); 
+            color: white;
+        }
+
+        .logout-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: calc(100% - 40px);
+            padding: 10px;
+            text-align: center;
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: var(--danger);
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+            box-sizing: border-box;
+            min-height: 100vh;
+        }
+
+        .menu-page { 
+            display: none; 
+            background-color: var(--card-bg); 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+            animation: fadeIn 0.4s ease;
+        }
+
+        .active-page { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 { 
+            margin-top: 0; 
+            font-size: 22px;
+            color: #0f172a;
+            border-left: 4px solid var(--primary-light);
+            padding-left: 10px;
+            margin-bottom: 25px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card p { margin: 0; font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+        .stat-card h3 { margin: 5px 0 0 0; font-size: 24px; color: #0f172a; }
+
+        .chart-container { 
+            display: flex; 
+            gap: 25px; 
+            margin-bottom: 30px; 
+            flex-wrap: wrap; 
+        }
+
+        .chart-box { 
+            flex: 1;
+            min-width: 320px; 
+            height: 280px; 
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .form-section { 
+            background-color: #f8fafc; 
+            padding: 20px; 
+            border-radius: 8px; 
+            margin-bottom: 25px; 
+            border: 1px solid var(--border-color);
+        }
+
+        .form-section h3, .form-section h4 { margin-top: 0; color: #0f172a; font-size: 15px; margin-bottom: 15px; }
+        
+        .form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+        .form-section input, .form-section select { 
+            padding: 8px 12px; 
+            font-size: 13px; 
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: white;
+            outline: none;
+            color: var(--text-main);
+            min-width: 140px;
+        }
+
+        .form-section input:focus, .form-section select:focus {
+            border-color: var(--primary-light);
+        }
+
+        button[type="submit"], .submit-btn {
+            padding: 9px 20px;
+            font-size: 13px;
+            font-weight: bold;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button[type="submit"]:hover, .submit-btn:hover {
+            background-color: var(--primary-light);
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 15px; 
+            font-size: 13px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        th, td { 
+            padding: 12px 15px; 
+            border-bottom: 1px solid var(--border-color); 
+            text-align: left; 
+        }
+
+        th { 
+            background-color: #f8fafc; 
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        tr:hover { background-color: #f8fafc; }
+
+        .status-approved { background-color: var(--success-bg) !important; color: var(--success); font-weight: bold; border-radius: 4px; }
+        .status-pending { background-color: var(--warning-bg) !important; color: var(--warning); font-weight: bold; border-radius: 4px; }
+
+        .table-btn {
+            padding: 5px 12px;
+            font-size: 11px;
+            font-weight: bold;
+            background-color: var(--primary-light);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .table-btn:hover { background-color: var(--primary-color); }
+
+        .sub-tab-container { 
+            display: flex; 
+            gap: 8px; 
+            margin: 20px 0; 
+            flex-wrap: wrap; 
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .sub-btn { 
+            padding: 8px 16px; 
+            background-color: transparent; 
+            color: var(--text-muted); 
+            border: none; 
+            cursor: pointer; 
+            font-size: 13px; 
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .sub-btn.sub-active { 
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .pdf-btn { 
+            padding: 10px 18px; 
+            font-weight: bold; 
+            background-color: #dc3545; 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 13px;
+        }
+        .pdf-btn:hover { background-color: #bd2130; }
+
+        .pdf-header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        .pdf-header h3 { margin: 0; font-size: 16px; }
+        .pdf-header h4 { margin: 3px 0 0 0; color: #555; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">INDOKOPI QC Panel</div>
+        <div class="main-nav">
+            <button class="nav-btn" id="btn-nav-kedatangan" onclick="aksesMenu('kedatangan', true)">1. Analisa Kedatangan Barang</button>
+            <button class="nav-btn" id="btn-nav-expired" onclick="aksesMenu('expired', false)">2. Validasi Expired & Batch</button>
+            <button class="nav-btn" id="btn-nav-retain" onclick="aksesMenu('retain', true)">3. Sampel Retain</button>
+            <button class="nav-btn" id="btn-nav-cekmutu" onclick="aksesMenu('cekmutu', false)">4. Cek Mutu Produksi</button>
+            <button class="nav-btn" id="btn-nav-rilis" onclick="aksesMenu('rilis', false)">5. Rilis Produk Akhir</button>
+            <button class="nav-btn" id="btn-nav-absensi" onclick="aksesMenu('absensi', false)">6. Absensi Magang</button>
+        </div>
+        <a href="{{ url_for('home') }}" class="logout-btn">Sign Out</a>
+    </div>
+
+    <div class="main-content">
+        <!-- PAGE 1: ANALISA KEDATANGAN BARANG -->
+        <div id="page-kedatangan" class="menu-page">
+            <h2>1. Analisa Kedatangan Bahan Per Supplier</h2>
+            <div class="chart-container">
+                <div class="chart-box"><canvas id="lineChart"></canvas></div>
+                <div class="chart-box"><canvas id="supplierChart"></canvas></div>
+            </div>
+            <div class="form-section">
+                <h3>Input Logistik Kedatangan Baru</h3>
+                <form method="POST" action="/add_kedatangan" class="form-grid">
+                    <div class="form-group">
+                        <label>Nama Supplier</label>
+                        <input type="text" name="supplier" placeholder="Contoh: Supplier A" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Jumlah Lolos</label>
+                        <input type="number" name="jumlah_datang" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Jumlah Reject</label>
+                        <input type="number" name="jumlah_reject" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Masuk</label>
+                        <input type="date" name="tanggal" required>
+                    </div>
+                    <button type="submit">Simpan Kedatangan</button>
+                </form>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Supplier</th>
+                        <th>Jumlah Lolos Datang</th>
+                        <th>Jumlah Reject</th>
+                        <th>% Lolos</th>
+                        <th>% Reject</th>
+                        <th>Tanggal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for k in kedatangan %}
+                    {% set total = k.jumlah_datang + k.jumlah_reject %}
+                    <tr>
+                        <td><b>{{ k.supplier }}</b></td>
+                        <td>{{ k.jumlah_datang }} unit</td>
+                        <td>{{ k.jumlah_reject }} unit</td>
+                        <td><span style="color:var(--success); font-weight:600;">{{ ((k.jumlah_datang / total) * 100)|round(1) if total > 0 else 0 }}%</span></td>
+                        <td><span style="color:var(--danger); font-weight:600;">{{ ((k.jumlah_reject / total) * 100)|round(1) if total > 0 else 0 }}%</span></td>
+                        <td>{{ k.tanggal }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGE 2: VALIDASI EXPIRED DATE -->
+        <div id="page-expired" class="menu-page">
+            <h2>2. Validasi Expired Date & Kode Batch</h2>
+            <div class="form-section">
+                <h3>Form Input Logistik Produksi</h3>
+                <form method="POST" action="/add_expired" enctype="multipart/form-data" class="form-grid">
+                    <div class="form-group">
+                        <label>Nama Bahan / Barang</label>
+                        <input type="text" name="nama_barang" placeholder="Biji Kopi Gayo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kode Batch</label>
+                        <input type="text" name="kode_batch" placeholder="B-GAYO-01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Produksi</label>
+                        <input type="date" name="tanggal_produksi" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Expired Date</label>
+                        <input type="date" name="expired_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Upload Bukti Dokumen</label>
+                        <input type="file" name="foto_bukti" accept="image/*" required>
+                    </div>
+                    <button type="submit">Kirim Validasi</button>
+                </form>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama Barang</th>
+                        <th>Kode Batch</th>
+                        <th>Tanggal Produksi</th>
+                        <th>Expired Date</th>
+                        <th>Foto Bukti</th>
+                        <th>Status Validasi</th>
+                        <th>Otoritas Verifikasi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in expired %}
+                    <tr>
+                        <td><b>{{ e.nama_barang }}</b></td>
+                        <td><code>{{ e.kode_batch }}</code></td>
+                        <td>{{ e.tanggal_produksi }}</td>
+                        <td>{{ e.expired_date }}</td>
+                        <td>{% if e.foto_bukti %}<a href="/static/uploads/{{ e.foto_bukti }}" target="_blank" style="color: var(--primary-light); font-weight: 600;">Lihat File</a>{% else %}Tidak Ada{% endif %}</td>
+                        <td class="{% if e.status_validasi == 'Approved' %}status-approved{% else %}status-pending{% endif %}">{{ e.status_validasi }}</td>
+                        <td>{% if e.status_validasi == 'Pending' %}<a href="/approve_expired/{{ e.id }}"><button class="table-btn">Approve</button></a>{% else %}<span style="color:var(--success)">✔ Selesai</span>{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGE 3: SAMPEL RETAIN -->
+        <div id="page-retain" class="menu-page">
+            <h2>3. Sistem Manajemen Folder Sampel Retain</h2>
+            <div class="form-section" style="background-color: #f1f5f9;">
+                <form method="GET" action="/dashboard" id="folderForm" class="form-grid">
+                    <div class="form-group">
+                        <label>Filter Direktori Tahun</label>
+                        <select name="tahun" onchange="submitFolder()">
+                            <option value="2026" {% if sel_tahun == '2026' %}selected{% endif %}>Folder 2026</option>
+                            <option value="2027" {% if sel_tahun == '2027' %}selected{% endif %}>Folder 2027</option>
+                            <option value="2028" {% if sel_tahun == '2028' %}selected{% endif %}>Folder 2028</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Filter Kuartal</label>
+                        <select name="kuartal" onchange="submitFolder()">
+                            <option value="Q1" {% if sel_kuartal == 'Q1' %}selected{% endif %}>Kuartal 1 (Q1)</option>
+                            <option value="Q2" {% if sel_kuartal == 'Q2' %}selected{% endif %}>Kuartal 2 (Q2)</option>
+                            <option value="Q3" {% if sel_kuartal == 'Q3' %}selected{% endif %}>Kuartal 3 (Q3)</option>
+                            <option value="Q4" {% if sel_kuartal == 'Q4' %}selected{% endif %}>Kuartal 4 (Q4)</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+
+            <div class="sub-tab-container">
+                <button class="sub-btn sub-active" id="btn-sub-p6" onclick="switchSub('p6')">Pengecekan Per 6 Bulan</button>
+                <button class="sub-btn" id="btn-sub-pms" onclick="switchSub('pms')">Pengecekan Masa Simpan</button>
+                <button class="sub-btn" id="btn-sub-k" onclick="switchSub('k')">Sampel Kedatangan Bahan</button>
+                <button class="sub-btn" id="btn-sub-t" onclick="switchSub('t')">Sampel Produk Trial</button>
+            </div>
+
+            <!-- SUB 1 -->
+            <div id="sub-p6" class="sub-content">
+                <div class="form-section">
+                    <h4>Form Pengujian Berkala 6 Bulan</h4>
+                    <form method="POST" action="/add_retain_produksi_6m" class="form-grid">
+                        <input type="hidden" name="tahun" value="{{ sel_tahun }}"><input type="hidden" name="kuartal" value="{{ sel_kuartal }}">
+                        <input type="date" name="tanggal_release" required>
+                        <input type="text" name="kode_barang" placeholder="Kode Barang" required>
+                        <input type="text" name="nama_barang" placeholder="Nama Produk" required>
+                        <input type="text" name="no_lot" placeholder="No Lot" required>
+                        <input type="date" name="tanggal_produksi" required>
+                        <input type="number" name="qty_rilis" placeholder="Qty Rilis" required>
+                        <input type="number" name="qty_sampel" placeholder="Qty Sampel" required>
+                        <input type="text" name="lokasi_penyimpanan" placeholder="Rak Simpan" required>
+                        <input type="text" name="faktor_rasa" placeholder="Rasa">
+                        <input type="text" name="faktor_aroma" placeholder="Aroma">
+                        <input type="text" name="faktor_tekstur" placeholder="Tekstur">
+                        <input type="text" name="suhu_simpan" placeholder="Suhu">
+                        <input type="text" name="penampakan" placeholder="Penampakan">
+                        <input type="date" name="tanggal_analisa">
+                        <select name="status_akhir"><option value="Pembagian">Pembagian</option><option value="Scrap">Scrap</option></select>
+                        <button type="submit">Simpan</button>
+                    </form>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead><tr><th>Tgl Rilis</th><th>Kode</th><th>Nama</th><th>Lot</th><th>Tgl Prod</th><th>QTY Rilis</th><th>QTY Smp</th><th>Lokasi</th><th>Rasa</th><th>Aroma</th><th>Tekstur</th><th>Suhu</th><th>Penampakan</th><th>Tgl Analisa</th><th>Status</th></tr></thead>
+                        <tbody>{% for p in retain_p_6m %}<tr><td>{{p.tanggal_release}}</td><td>{{p.kode_barang}}</td><td>{{p.nama_barang}}</td><td>{{p.no_lot}}</td><td>{{p.tanggal_produksi}}</td><td>{{p.qty_rilis}}</td><td>{{p.qty_sampel}}</td><td>{{p.lokasi_penyimpanan}}</td><td>{{p.faktor_rasa}}</td><td>{{p.faktor_aroma}}</td><td>{{p.faktor_tekstur}}</td><td>{{p.suhu_simpan}}</td><td>{{p.penampakan}}</td><td>{{p.tanggal_analisa}}</td><td><span style="font-weight:bold; color:var(--primary-color);">{{p.status_akhir}}</span></td></tr>{% endfor %}</tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUB 2 -->
+            <div id="sub-pms" class="sub-content" style="display:none;">
+                <div class="form-section">
+                    <h4>Form Pengujian Umur Masa Simpan</h4>
+                    <form method="POST" action="/add_retain_produksi_ms" class="form-grid">
+                        <input type="hidden" name="tahun" value="{{ sel_tahun }}"><input type="hidden" name="kuartal" value="{{ sel_kuartal }}">
+                        <input type="date" name="tanggal_release" required>
+                        <input type="text" name="kode_barang" placeholder="Kode" required><input type="text" name="nama_barang" placeholder="Nama" required><input type="text" name="no_lot" placeholder="Lot" required>
+                        <input type="date" name="tanggal_produksi" required><input type="number" name="qty_rilis" placeholder="Qty Rilis" required><input type="number" name="qty_sampel" placeholder="Qty Sampel" required>
+                        <input type="text" name="lokasi_penyimpanan" placeholder="Lokasi" required><input type="text" name="faktor_rasa" placeholder="Rasa"><input type="text" name="faktor_aroma" placeholder="Aroma">
+                        <input type="text" name="faktor_tekstur" placeholder="Tekstur"><input type="text" name="suhu_simpan" placeholder="Suhu"><input type="text" name="penampakan" placeholder="Penampakan">
+                        <input type="date" name="tanggal_analisa"><select name="status_akhir"><option value="Pembagian">Pembagian</option><option value="Scrap">Scrap</option></select>
+                        <button type="submit">Simpan</button>
+                    </form>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead><tr><th>Tgl Rilis</th><th>Kode</th><th>Nama</th><th>Lot</th><th>Tgl Prod</th><th>QTY Rilis</th><th>QTY Smp</th><th>Lokasi</th><th>Rasa</th><th>Aroma</th><th>Tekstur</th><th>Suhu</th><th>Penampakan</th><th>Tgl Analisa</th><th>Status</th></tr></thead>
+                        <tbody>{% if retain_p_ms %}{% for p in retain_p_ms %}<tr><td>{{p.tanggal_release}}</td><td>{{p.kode_barang}}</td><td>{{p.nama_barang}}</td><td>{{p.no_lot}}</td><td>{{p.tanggal_produksi}}</td><td>{{p.qty_rilis}}</td><td>{{p.qty_sampel}}</td><td>{{p.lokasi_penyimpanan}}</td><td>{{p.faktor_rasa}}</td><td>{{p.faktor_aroma}}</td><td>{{p.faktor_tekstur}}</td><td>{{p.suhu_simpan}}</td><td>{{p.penampakan}}</td><td>{{p.tanggal_analisa}}</td><td><b>{{p.status_akhir}}</b></td></tr>{% endfor %}{% endif %}</tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUB 3 -->
+            <div id="sub-k" class="sub-content" style="display:none;">
+                <div class="form-section">
+                    <h4>Form Tambah Database Sampel Kedatangan</h4>
+                    <form method="POST" action="/add_retain_kedatangan" class="form-grid">
+                        <input type="hidden" name="tahun" value="{{ sel_tahun }}"><input type="hidden" name="kuartal" value="{{ sel_kuartal }}">
+                        <input type="date" name="tanggal_kedatangan" required><input type="text" name="no_po" placeholder="No PO" required>
+                        <input type="text" name="kode_barang" placeholder="Kode" required><input type="text" name="nama_barang" placeholder="Nama Barang" required>
+                        <input type="date" name="expired" required><input type="number" name="qty_datang" placeholder="Qty Datang" required>
+                        <input type="number" name="qty_sampel" placeholder="Qty Sampel" required><input type="text" name="lokasi_penyimpanan" placeholder="Lokasi" required>
+                        <button type="submit">Simpan</button>
+                    </form>
+                </div>
+                <table>
+                    <thead><tr><th>Tgl Datang</th><th>No PO</th><th>Kode</th><th>Nama Barang</th><th>Expired</th><th>Qty Datang</th><th>Qty Sample</th><th>Lokasi</th></tr></thead>
+                    <tbody>{% for k in retain_k %}<tr><td>{{k.tanggal_kedatangan}}</td><td><code>{{k.no_po}}</code></td><td>{{k.kode_barang}}</td><td><b>{{k.nama_barang}}</b></td><td>{{k.expired}}</td><td>{{k.qty_datang}}</td><td>{{k.qty_sampel}}</td><td>{{k.lokasi_penyimpanan}}</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+
+            <!-- SUB 4 -->
+            <div id="sub-t" class="sub-content" style="display:none;">
+                <div class="form-section">
+                    <h4>Form Tambah Database Sampel Trial R&D</h4>
+                    <form method="POST" action="/add_retain_trial" class="form-grid">
+                        <input type="hidden" name="tahun" value="{{ sel_tahun }}"><input type="hidden" name="kuartal" value="{{ sel_kuartal }}">
+                        <input type="date" name="tanggal_produksi" required><input type="text" name="nama_produk" placeholder="Nama Produk" required>
+                        <input type="text" name="batch_produk" placeholder="Batch Trial"><input type="number" name="qty_sampel" placeholder="Jumlah Smp" required>
+                        <input type="date" name="tanggal_pengecekan" required><input type="text" name="lokasi_penyimpanan" placeholder="Lokasi" required>
+                        <button type="submit">Simpan</button>
+                    </form>
+                </div>
+                <table>
+                    <thead><tr><th>Tgl Produksi</th><th>Nama Produk</th><th>Batch</th><th>QTY Sampel</th><th>Tgl Cek</th><th>Lokasi</th></tr></thead>
+                    <tbody>{% for t in retain_t %}<tr><td>{{t.tanggal_produksi}}</td><td><b>{{t.nama_produk}}</b></td><td><code>{{t.batch_produk}}</code></td><td>{{t.qty_sampel}}</td><td>{{t.tanggal_pengecekan}}</td><td>{{t.lokasi_penyimpanan}}</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PAGE 4: CEK MUTU -->
+        <div id="page-cekmutu" class="menu-page">
+            <h2>4. Pengawasan Cek Mutu Proses Produksi</h2>
+            <div class="form-section">
+                <h3>Input Log Harian Operator Produksi</h3>
+                <form method="POST" action="/add_cek_mutu" class="form-grid">
+                    <div class="form-group">
+                        <label>Nomor Batch</label>
+                        <input type="text" name="no_batch" placeholder="Ex: LOT-XYZ" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Produksi</label>
+                        <input type="date" name="tanggal_produksi" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kode Barang</label>
+                        <input type="text" name="kode_barang" placeholder="K-002" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Produk</label>
+                        <input type="text" name="nama_produk" placeholder="Kopi Bubuk Premium" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status Klasifikasi Proses</label>
+                        <select name="proses"><option value="Normal">Normal Process</option><option value="Rework">Rework Process</option></select>
+                    </div>
+                    <button type="submit">Kirim Antrean Mutu</button>
+                </form>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No Batch</th><th>Tanggal Produksi</th><th>Kode Barang</th><th>Nama Produk</th><th>Proses</th>
+                        <th>Jam Masuk Antrean</th><th>Jam Validasi QC</th><th>Lama Jeda (Menit)</th><th>Konsumsi Energi (kWh)</th><th>Status</th><th>Otoritas QC</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in cek_mutu %}
+                    <tr>
+                        <td><code>{{ c.no_batch }}</code></td><td>{{ c.tanggal_produksi }}</td><td>{{ c.kode_barang }}</td><td><b>{{ c.nama_produk }}</b></td>
+                        <td><span style="font-weight:600; color: {% if c.proses=='Normal' %}var(--primary-light){% else %}var(--warning){% endif %};">{{ c.proses }}</span></td>
+                        <td><small>{{ c.jam_input_produksi }}</small></td><td><small>{{ c.jam_approval_qc if c.jam_approval_qc else '-' }}</small></td>
+                        <td>{{ c.lama_waktu_menit if c.lama_waktu_menit else '-' }} mnt</td><td>{{ c.listrik_kwh if c.listrik_kwh else '-' }} kWh</td>
+                        <td class="{% if c.status_approval == 'Approved' %}status-approved{% else %}status-pending{% endif %}">{{ c.status_approval }}</td>
+                        <td>{% if c.status_approval == 'Pending' %}<a href="/approve_cek_mutu/{{ c.id }}"><button class="table-btn">Approve Mutu</button></a>{% else %}<span style="color:var(--success)">✔ Lolos Cek</span>{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGE 5: RILIS PRODUK -->
+        <div id="page-rilis" class="menu-page">
+            <h2>5. Otorisasi Pelepasan / Rilis Produk Akhir</h2>
+            <div class="form-section">
+                <h3>Form Pengajuan Rilis Gudang</h3>
+                <form method="POST" action="/add_rilis" class="form-grid">
+                    <div class="form-group">
+                        <label>Nomor Batch</label>
+                        <input type="text" name="no_batch" placeholder="Ex: B-999" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Produksi</label>
+                        <input type="date" name="tanggal_produksi" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kode Barang</label>
+                        <input type="text" name="kode_barang" placeholder="KD-BRG" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Produk</label>
+                        <input type="text" name="nama_produk" placeholder="Kopi Kemasan 250g" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Jumlah Kuantitas (Pack/Box)</label>
+                        <input type="number" name="jumlah_produk" placeholder="0" required>
+                    </div>
+                    <button type="submit">Ajukan Pelepasan</button>
+                </form>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No Batch</th><th>Tanggal Produksi</th><th>Kode Barang</th><th>Nama Produk</th><th>Volume Rilis</th>
+                        <th>Jam Pengajuan</th><th>Jam Keluar Rilis</th><th>Waktu Tunggu</th><th>Otoritas Rilis</th><th>Aksi Gudang</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rilis %}
+                    <tr>
+                        <td><code>{{ r.no_batch }}</code></td><td>{{ r.tanggal_produksi }}</td><td>{{ r.kode_barang }}</td><td><b>{{ r.nama_produk }}</b></td><td>{{ r.jumlah_produk }} unit</td>
+                        <td><small>{{ r.jam_input_produksi }}</small></td><td><small>{{ r.jam_approval_qc if r.jam_approval_qc else '-' }}</small></td><td>{{ r.lama_waktu_menit if r.lama_waktu_menit else '-' }} mnt</td>
+                        <td class="{% if r.status_approval == 'Approved' %}status-approved{% else %}status-pending{% endif %}">{{ r.status_approval }}</td>
+                        <td>{% if r.status_approval == 'Pending' %}<a href="/approve_rilis/{{ r.id }}"><button class="table-btn">Approve Rilis</button></a>{% else %}<span style="color:var(--success)">📦 Released</span>{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGE 6: ABSENSI MAGANG -->
+        <div id="page-absensi" class="menu-page">
+            <h2>6. Database Pencatatan Absensi Peserta Magang</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <p>Instansi Perusahaan</p>
+                    <h3 style="font-size:16px; font-weight:700; color:var(--primary-color);">PT INDOKOPI MAKMUR SENTOSA</h3>
+                </div>
+                <div class="stat-card">
+                    <p>Metode Export</p>
+                    <button class="pdf-btn" onclick="exportAbsensiPDF()" style="margin-top:5px; padding:6px 12px; font-size:12px;">Unduh Laporan (.PDF)</button>
+                </div>
+            </div>
+
+            <div class="form-section" style="background-color: #f8fafc; border: 1px dashed var(--primary-light);">
+                <h3>Saring Data Terlebih Dahulu Sebelum Unduh PDF:</h3>
+                <select id="filterNamaUnduh" style="padding: 8px; font-size: 13px; width: 280px; margin-right: 10px;">
+                    <option value="SEMUA">-- Tampilkan Semua Peserta Magang --</option>
+                    <option value="Dwi Retno Jalianti">Dwi Retno Jalianti</option>
+                    <option value="Siti Karimatul Badriah">Siti Karimatul Badriah</option>
+                    <option value="Siti Sari Nurkamilah">Siti Sari Nurkamilah</option>
+                    <option value="Raisya Putri Aulia Agustin">Raisya Putri Aulia Agustin</option>
+                    <option value="Anisa">Anisa</option>
+                    <option value="Siti Samsiah">Siti Samsiah</option>
+                </select>
+                <p style="font-size: 11px; color: var(--text-muted); margin: 5px 0 0 0;">*Catatan: Tabel riwayat sengaja disembunyikan di layar sesuai instruksi keamanan data internal. Silakan langsung klik tombol "Unduh File PDF" di atas.</p>
+            </div>
+
+            <div class="form-section">
+                <h3>Setor Absensi Harian Peserta</h3>
+                <form method="POST" action="/add_absensi" enctype="multipart/form-data" class="form-grid">
+                    <div class="form-group">
+                        <label>Nama Lengkap Anda</label>
+                        <select name="nama" required style="width:220px;">
+                            <option value="">-- Pilih Nama --</option>
+                            <option value="Dwi Retno Jalianti">Dwi Retno Jalianti</option>
+                            <option value="Siti Karimatul Badriah">Siti Karimatul Badriah</option>
+                            <option value="Siti Sari Nurkamilah">Siti Sari Nurkamilah</option>
+                            <option value="Raisya Putri Aulia Agustin">Raisya Putri Aulia Agustin</option>
+                            <option value="Anisa">Anisa</option>
+                            <option value="Siti Samsiah">Siti Samsiah</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Masuk Kerja</label>
+                        <input type="date" name="tanggal" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Jam Masuk</label>
+                        <input type="time" name="jam_masuk" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Pulang Kerja</label>
+                        <input type="date" name="tanggal_pulang" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Jam Pulang</label>
+                        <input type="time" name="jam_pulang" required>
+                    </div>
+                    <button type="submit">Kirim Rekap Absen</button>
+                </form>
+            </div>
+            
+            <!-- EXPORT ENGINE -->
+            <div id="pdf-area" style="display: none;">
+                <div id="pdf-render-content" style="padding:20px; color:#333; background: #fff;">
+                    <div class="pdf-header">
+                        <h3>LAPORAN REKAPITULASI DATA ABSENSI MAGANG</h3>
+                        <h4>PT INDOKOPI MAKMUR SENTOSA</h4>
+                    </div>
+                    <p id="pdfFilterInfo" style="font-weight: bold; font-size: 12px; margin-bottom: 12px; color:#1e3a8a;"></p>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-top:10px;">
+                        <thead>
+                            <tr style="background-color: #f1f5f9;">
+                                <th style="padding: 10px; border: 1px solid #cbd5e1;">Nama Peserta Magang</th>
+                                <th style="padding: 10px; border: 1px solid #cbd5e1;">Tanggal Masuk</th>
+                                <th style="padding: 10px; border: 1px solid #cbd5e1;">Jam Masuk</th>
+                                <th style="padding: 10px; border: 1px solid #cbd5e1;">Tanggal Pulang</th>
+                                <th style="padding: 10px; border: 1px solid #cbd5e1;">Jam Pulang</th>
+                                <th style="padding: 10px; border: 1px solid #cbd5e1; background-color: #eff6ff;">Lama Waktu Bekerja</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pdfTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const passTarget = "{{ pwd_qc }}";
+        
+        const rawAbsensiData = [
+            {% for a in absensi %}
+            {
+                nama: "{{ a.nama }}",
+                tanggal: "{{ a.tanggal }}",
+                jam_masuk: "{{ a.jam_masuk }}",
+                tanggal_pulang: "{{ a.tanggal_pulang }}",
+                jam_pulang: "{{ a.jam_pulang }}"
+            },
+            {% endfor %}
+        ];
+        
+        function hitungDurasi(tglMasuk, jamMasuk, tglPulang, jamPulang) {
+            if(!jamMasuk || !jamPulang) return '-';
+            try {
+                const masuk = new Date(tglMasuk + 'T' + jamMasuk);
+                const pulang = new Date(tglPulang + 'T' + jamPulang);
+                let selisihMs = pulang - masuk;
+                if(selisihMs < 0) return 'Format Jam Terbalik';
+                let totalMenit = Math.floor(selisihMs / 60000);
+                let jam = Math.floor(totalMenit / 60);
+                let menit = totalMenit % 60;
+                return jam + ' Jam ' + menit + ' Menit';
+            } catch(e) { return '-'; }
+        }
+
+        function aksesMenu(menuId, butuhPassword) {
+            if (butuhPassword) {
+                let inputPass = prompt("Masukkan Password Khusus Otoritas QC:");
+                if (inputPass !== passTarget) {
+                    alert("Akses Ditolak! Password Salah.");
+                    return;
+                }
+            }
+            document.querySelectorAll('.menu-page').forEach(el => el.classList.remove('active-page'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active-nav'));
+            
+            document.getElementById('page-' + menuId).classList.add('active-page');
+            document.getElementById('btn-nav-' + menuId).classList.add('active-nav');
+        }
+
+        function submitFolder() {
+            document.getElementById('folderForm').submit();
+        }
+
+        function switchSub(type) {
+            document.querySelectorAll('.sub-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.sub-btn').forEach(el => el.classList.remove('sub-active'));
+            document.getElementById('sub-' + type).style.display = 'block';
+            document.getElementById('btn-sub-' + type).classList.add('sub-active');
+        }
+
+        function exportAbsensiPDF() {
+            const filterTarget = document.getElementById('filterNamaUnduh').value;
+            const tbody = document.getElementById('pdfTableBody');
+            const infoText = document.getElementById('pdfFilterInfo');
+            
+            tbody.innerHTML = '';
+            let filteredData = rawAbsensiData;
+            if (filterTarget !== "SEMUA") {
+                filteredData = rawAbsensiData.filter(function(item) { return item.nama === filterTarget; });
+                infoText.innerText = "Saringan Laporan Hasil Pencarian Nama: " + filterTarget;
+            } else {
+                infoText.innerText = "Saringan Laporan Hasil Pencarian Nama: Kolektif Semua Anak Magang";
+            }
+            
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:15px; border:1px solid #cbd5e1;">Tidak ditemukan catatan riwayat kecocokan data presensi.</td></tr>';
+            } else {
+                filteredData.forEach(function(item) {
+                    let durasiKerja = hitungDurasi(item.tanggal, item.jam_masuk, item.tanggal_pulang, item.jam_pulang);
+                    tbody.innerHTML += '<tr>' +
+                        '<td style="padding:10px; border:1px solid #cbd5e1;"><b>' + item.nama + '</b></td>' +
+                        '<td style="padding:10px; border:1px solid #cbd5e1;">' + item.tanggal + '</td>' +
+                        '<td style="padding:10px; border:1px solid #cbd5e1;">' + item.jam_masuk + '</td>' +
+                        '<td style="padding:10px; border:1px solid #cbd5e1;">' + item.tanggal_pulang + '</td>' +
+                        '<td style="padding:10px; border:1px solid #cbd5e1;">' + item.jam_pulang + '</td>' +
+                        '<td style="padding:10px; border:1px solid #cbd5e1; background-color: #f8fafc; font-weight: bold; color: #1e3a8a;">' + durasiKerja + '</td>' +
+                        '</tr>';
+                });
+            }
+            
+            const pdfContainer = document.getElementById('pdf-area');
+            pdfContainer.style.display = 'block';
+            
+            const opt = {
+                margin:       12,
+                filename:     filterTarget === "SEMUA" ? 'Laporan_Kolektif_Absensi_Indokopi.pdf' : 'Laporan_Absensi_' + filterTarget.replace(/\s+/g, '_') + '_Indokopi.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+            
+            html2pdf().set(opt).from(document.getElementById('pdf-render-content')).save().then(function() {
+                pdfContainer.style.display = 'none';
+            });
+        }
+
+        // Tampilkan default menu nomor 2 saat awal masuk agar halaman tidak kosong melompong
+        document.addEventListener("DOMContentLoaded", function() {
+            aksesMenu('expired', false);
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('tahun') || urlParams.has('kuartal')) {
+            aksesMenu('retain', false); // Tanpa pancing password jika hanya filter folder internal
+        }
+
+        const ctxLine = document.getElementById('lineChart').getContext('2d');
+        new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: {{ trend_labels|tojson }},
+                datasets: [
+                    { label: 'Kuantitas Lolos', data: {{ trend_datang }}, borderColor: '#10b981', tension: 0.2, fill: false },
+                    { label: 'Kuantitas Reject', data: {{ trend_reject }}, borderColor: '#ef4444', tension: 0.2, fill: false }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        const rawSupplierData = {{ supplier_data_map|tojson }};
+        const supLabels = Object.keys(rawSupplierData);
+        const supDatang = supLabels.map(k => rawSupplierData[k].datang);
+        const supReject = supLabels.map(k => rawSupplierData[k].reject);
+
+        const ctxSup = document.getElementById('supplierChart').getContext('2d');
+        new Chart(ctxSup, {
+            type: 'bar',
+            data: {
+                labels: supLabels,
+                datasets: [
+                    { label: 'Lolos Datang', data: supDatang, backgroundColor: 'rgba(16, 185, 129, 0.75)' },
+                    { label: 'Reject', data: supReject, backgroundColor: 'rgba(239, 68, 68, 0.75)' }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    </script>
+</body>
+</html>
